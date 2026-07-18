@@ -8,3 +8,4 @@
 | --- | --- |
 | [postgres](postgres/) | PostgreSQL 18 单机部署，含性能调优参数 |
 | [qdrant](qdrant/) | Qdrant 1.18 向量数据库单机部署 |
+| [redis](redis/) | Redis 8 单机部署，含内存上限与持久化配置 |

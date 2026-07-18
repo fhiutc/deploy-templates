@@ -1,0 +1,38 @@
+services:
+  redis:
+    image: redis:8.8.0-trixie
+    container_name: redis
+    restart: unless-stopped
+    # 如需限制容器资源，取消注释：
+    # mem_limit: 1g
+    # cpus: 1
+    environment:
+      TZ: ${TZ:-UTC}
+    # redis 官方镜像没有密码等环境变量，配置一律通过命令行参数传入
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD 未设置，请先复制 example.env 为 .env 并填写}
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-0}
+      - --maxmemory-policy
+      - ${REDIS_MAXMEMORY_POLICY:-noeviction}
+      - --appendonly
+      - ${REDIS_APPENDONLY:-no}
+      - --save
+      - ${REDIS_SAVE:-3600 1 300 100 60 10000}
+    ports:
+      - "${REDIS_BIND_IP:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - ${REDIS_DATA_DIR:-./data}:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a '${REDIS_PASSWORD}' ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
