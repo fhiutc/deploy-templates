@@ -7,3 +7,4 @@
 | 服务 | 说明 |
 | --- | --- |
 | [postgres](postgres/) | PostgreSQL 18 单机部署，含性能调优参数 |
+| [qdrant](qdrant/) | Qdrant 1.18 向量数据库单机部署 |

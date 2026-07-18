@@ -1,0 +1,36 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.18.3
+    container_name: qdrant
+    restart: unless-stopped
+    # 如需限制容器资源，取消注释：
+    # mem_limit: 2g
+    # cpus: 2
+    environment:
+      # API 访问密钥，所有 REST/gRPC 请求需携带 api-key 头
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?QDRANT_API_KEY 未设置，请先复制 example.env 为 .env 并填写}
+      # payload 存磁盘而非常驻内存，内存紧张的服务器建议保持 true
+      QDRANT__STORAGE__ON_DISK_PAYLOAD: ${QDRANT_ON_DISK_PAYLOAD:-true}
+      QDRANT__LOG_LEVEL: ${QDRANT_LOG_LEVEL:-INFO}
+      QDRANT__TELEMETRY_DISABLED: ${QDRANT_TELEMETRY_DISABLED:-false}
+      TZ: ${TZ:-UTC}
+    ports:
+      # REST API 与 Web UI（/dashboard）
+      - "${QDRANT_BIND_IP:-127.0.0.1}:${QDRANT_HTTP_PORT:-6333}:6333"
+      # gRPC API
+      - "${QDRANT_BIND_IP:-127.0.0.1}:${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - ${QDRANT_DATA_DIR:-./data}:/qdrant/storage
+      - ${QDRANT_SNAPSHOTS_DIR:-./snapshots}:/qdrant/snapshots
+    healthcheck:
+      # 镜像内没有 curl/wget，用 bash 的 /dev/tcp 做 TCP 探活
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
